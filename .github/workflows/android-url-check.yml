@@ -32,7 +32,9 @@ jobs:
         with:
           api: ${{ github.event.inputs.api || '34' }}
           tag: default
-          abi: x86
+          # API 32+ 的 sdkmanager 仓库只发 x86_64 系统镜像（android-34;default;x86 已不存在，
+          # run 50391404981 实测 18s 失败）；runner 自带 KVM，x86_64 同样有硬件加速。
+          abi: x86_64
           bootTimeout: 600
           cmd: |
             adb shell am start -a android.intent.action.VIEW -d "${{ github.event.inputs.url || 'https://example.com' }}"
@@ -42,6 +44,7 @@ jobs:
             adb shell dumpsys connectivity | head -40 || true
 
       - name: Upload screenshot & logcat
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: url-check-${{ github.run_id }}
