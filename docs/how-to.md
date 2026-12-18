@@ -43,7 +43,7 @@
 python scripts/proxy_sweep.py pool                # 生成 config/proxy-pool.json（200 条）
 python scripts/proxy_sweep.py probe --sample 8    # 抽 8 口探出口IP → out/probe_<date>.csv
 python scripts/proxy_sweep.py probe               # 全量 200 口探活台账
-python scripts/proxy_sweep.py sweep --url https://your-site.com -L   # 每出口测URL
+python scripts/proxy_sweep.py sweep --url https://your-site.com      # 每出口测URL（内置跟随跳转）
 ```
 
 sweep 每行记录：tag、proxy、http_code、time_total、ttfb、size、redirects、url_effective。

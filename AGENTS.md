@@ -24,7 +24,7 @@
 cd F:\01-Projects\ZC--24-CloudPhoneWebTest
 python scripts/proxy_sweep.py pool                          # 生成/重写池清单
 python scripts/proxy_sweep.py probe [--sample 8]            # 探每口出口IP → out/probe_<date>.csv
-python scripts/proxy_sweep.py sweep --url https://目标 -L   # 每出口测URL → out/sweep_<date>.csv
+python scripts/proxy_sweep.py sweep --url https://目标      # 每出口测URL → out/sweep_<date>.csv（内置跟跳转）
 ```
 
 GitHub Actions：仓库页 Actions → `android-url-check` → Run workflow → 填 URL/API。

@@ -14,8 +14,8 @@
 # 出口IP池探活（全量或抽样）
 python scripts/proxy_sweep.py probe --sample 8
 
-# 用全部 200 出口测一个网址
-python scripts/proxy_sweep.py sweep --url https://your-site.com -L
+# 用全部 200 出口测一个网址（脚本内置跟随跳转）
+python scripts/proxy_sweep.py sweep --url https://your-site.com
 
 # GitHub：推仓库后 Actions → android-url-check → Run workflow → 填 URL
 ```
