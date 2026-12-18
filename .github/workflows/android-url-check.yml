@@ -1,0 +1,51 @@
+# android-url-check — 免费 runner 上起 Android 模拟器，打开网址、截图、归档 logcat
+# 公共仓库 Actions 分钟不限；私有仓库 2,000 分钟/月。单次约 5-8 分钟。
+name: android-url-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "要测试的网址"
+        required: true
+        default: "https://example.com"
+      api:
+        description: "Android API level（模拟器）"
+        required: false
+        default: "34"
+
+jobs:
+  emulator-url-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open URL in Android browser, screenshot & keep logcat
+        uses: Malinskiy/action-android/emulator-run-cmd@release/0.1.6
+        with:
+          api: ${{ github.event.inputs.api || '34' }}
+          tag: default
+          abi: x86
+          bootTimeout: 600
+          cmd: |
+            adb shell am start -a android.intent.action.VIEW -d "${{ github.event.inputs.url || 'https://example.com' }}"
+            sleep 25
+            adb exec-out screencap -p > screenshot.png
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+            adb shell dumpsys connectivity | head -40 || true
+
+      - name: Upload screenshot & logcat
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-check-${{ github.run_id }}
+          path: |
+            screenshot.png
+            artifacts/logcat.log
+          if-no-files-found: warn
