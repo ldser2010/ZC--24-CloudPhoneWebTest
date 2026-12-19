@@ -1,0 +1,30 @@
+---
+id: task-4
+title: 演示②：他机模拟器 + 局域网 adb/scrcpy 调试 + WhatsApp 拉起测试
+status: To Do
+assignee: []
+created_date: '2026-12-18 23:09'
+updated_date: '2026-12-19 01:15'
+labels: []
+dependencies: []
+priority: high
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+187.201 装 cmdline-tools/emulator/API34 镜像起模拟器；186 经局域网 adb connect 连过去调试（chrome://inspect / scrcpy）；装 WhatsApp + Chrome，开 yunpot.com 点按钮拉起 WhatsApp，screencap 取证。
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 186 上 adb connect 187.201 模拟器成功
+- [ ] #2 yunpot.com 按钮点击后 ResumedActivity 为 WhatsApp 包名
+- [ ] #3 截图证据落 out/ 并展示
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19 09:2x demo② 主链打通: VM(android-34 google_apis r13 + cmdline-tools 17093898 + JRE21 脱根修复 + swiftshader_indirect) emulator boot 57.9s; LAN 路径 186 adb connect 10.117.187.201:5556 (VM python3 fwd 5556->5555); WhatsApp 176MB universal APK 安装 Success + monkey 拉起 ResumedActivity=com.whatsapp/.registration.app.EULA; Chrome(google_apis 自带) 加载 yunpot.com 成功(顶栏 No internet 仅 connectivity 探针误报, 主帧正常); 站点 HTML 无 whatsapp 字符串(首页/海林均无 WA 按钮, WA 拉起=app 本体); 可视化: scrcpy v5.1 自 186 镜像+反控, 窗口 ZC24-EMU (PID 55160). 证据 out/demo2_*.png. 余: demo① Device Farm Remote Access; WA onboarding 交互可选.
+<!-- SECTION:NOTES:END -->
