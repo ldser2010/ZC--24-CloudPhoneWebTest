@@ -106,3 +106,11 @@ AWS Device Farm Remote Access 浏览器流式真机会话（注册后做）；�
 | 独有 | GMS/Play、ARM 翻译、相机/GPS/传感器、快照 | 多开便宜（一容器一机）、无 GMS |
 
 **最优生产形态（redroid 路线）**：`--restart unless-stopped` + `redroid.gpu.mode=host`（挂 /dev/dri renderD128）+ Mem/Cpu 限额 + ws-scrcpy 网页多设备 + 视频通道修 LAN/MTU + VM 开机自启脱依赖桌面登录（或迁 h2-104 常开）。模拟器保留为 GMS/ARM/传感器回退位。
+
+
+## 海外版模拟器路线（2026-12-19 22:50 定调）
+
+- 「海外手机」= GMS+Play Store 镜像（`google_apis_playstore` / OpenGApps）+ Pixel 设备 profile + en-US + **ARM 翻译（libndk/libhoudini）** 跑海外 ARM-only 应用 + 海外 IP 出口；非独立产品线
+- 候选：AVD playstore 镜像（Google 官方）｜Genymotion（free+SaaS，VBox 驱动免 Hyper-V）｜BlueStacks/LDPlayer/MEmu 海外版（消费级 GMS 预装）｜waydroid+opengapps+houdini（Linux）｜WSA+OpenGApps（需 Hyper-V）
+- 宿主 h2-104 实测：63.9G RAM / Xeon E5-2682 v4 16C32T / **GTX 1060 6GB** / C: 38.6G free / Hyper-V Disabled（WHPX 不可用 → dism 启用+重启，或 Genymotion VBox）
+- 海外出口：emulator `-http-proxy` 或宿主代理；可视化 scrcpy/ws-scrcpy 从 186 接
