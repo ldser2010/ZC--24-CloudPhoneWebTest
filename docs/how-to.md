@@ -92,3 +92,17 @@ AWS Device Farm Remote Access 浏览器流式真机会话（注册后做）；�
 - 坑：① dockerd drop-in 挂死 SOCKS 代理 → 注释 `/etc/systemd/system/docker.service.d/*proxy.conf` 的 Environment 后 restart docker；② 1ms.run 镜像 blob 卡死，用 docker.io 直连或 docker.m.daocloud.io 前缀；③ zc sudo 口令同 SSH（honghu2016）
 - 选型矩阵（GitHub stars / 活跃度 2026-12-19）：redroid(remote-android 7.3k, GPU-enabled Android-in-Cloud)｜budtmo/docker-android 16.3k(12-18 活跃, 带 Web UI/noVNC)｜waydroid 12.7k(宿主 GPU virgl, 偏桌面)｜cuttlefish 772(Google 参考 VDI)｜damru 396(redroid+Playwright CDP, AI 抓取)｜ika 186(Android 16 x86-64)
 - 结论：headless+AI 自动化=redroid；要 Web 可视多设备=budtmo；桌面真 GPU=waydroid/h2-104
+
+
+## 资源账与选型（2026-12-19 20:30 实测）
+
+| 项 | 图1 AVD 模拟器（全虚拟化） | 图2 redroid 容器（共享内核） |
+|---|---|---|
+| 形态 | QEMU 板级仿真 + 嵌套 KVM（VMware guest 内） | docker 容器共享 VM 内核 + binderfs |
+| 内存 | qemu RSS **4.62GB**（另僵尸进程 0.26GB） | **1.22GB**（3.9%） |
+| CPU | hw.cpu.ncore=4，实测 27.9% 空闲/活动尖峰 | 实测 192.6%（≈2 核，活动期） |
+| 存储 | AVD 目录 1.5G + 虚拟 data 10G + 系统镜像另计 | 镜像 2.98GB + 层增量小 |
+| 启动 / scrcpy fps | 57.9s / **1.1** | ≈30s / **10.5** |
+| 独有 | GMS/Play、ARM 翻译、相机/GPS/传感器、快照 | 多开便宜（一容器一机）、无 GMS |
+
+**最优生产形态（redroid 路线）**：`--restart unless-stopped` + `redroid.gpu.mode=host`（挂 /dev/dri renderD128）+ Mem/Cpu 限额 + ws-scrcpy 网页多设备 + 视频通道修 LAN/MTU + VM 开机自启脱依赖桌面登录（或迁 h2-104 常开）。模拟器保留为 GMS/ARM/传感器回退位。
