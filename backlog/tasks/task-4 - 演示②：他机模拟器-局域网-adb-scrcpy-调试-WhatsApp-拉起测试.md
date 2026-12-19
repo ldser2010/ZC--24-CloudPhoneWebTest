@@ -4,7 +4,7 @@ title: 演示②：他机模拟器 + 局域网 adb/scrcpy 调试 + WhatsApp 拉�
 status: To Do
 assignee: []
 created_date: '2026-12-18 23:09'
-updated_date: '2026-12-19 01:15'
+updated_date: '2026-12-19 01:30'
 labels: []
 dependencies: []
 priority: high
@@ -27,4 +27,6 @@ priority: high
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-19 09:2x demo② 主链打通: VM(android-34 google_apis r13 + cmdline-tools 17093898 + JRE21 脱根修复 + swiftshader_indirect) emulator boot 57.9s; LAN 路径 186 adb connect 10.117.187.201:5556 (VM python3 fwd 5556->5555); WhatsApp 176MB universal APK 安装 Success + monkey 拉起 ResumedActivity=com.whatsapp/.registration.app.EULA; Chrome(google_apis 自带) 加载 yunpot.com 成功(顶栏 No internet 仅 connectivity 探针误报, 主帧正常); 站点 HTML 无 whatsapp 字符串(首页/海林均无 WA 按钮, WA 拉起=app 本体); 可视化: scrcpy v5.1 自 186 镜像+反控, 窗口 ZC24-EMU (PID 55160). 证据 out/demo2_*.png. 余: demo① Device Farm Remote Access; WA onboarding 交互可选.
+
+09:40 WA onboarding 全链: EULA Alert(OK) -> Agree and continue(540,1998) -> NotifPermissionPrimer(Continue 540,2186) -> GrantPermissionsActivity Allow-Notifications(Allow) -> SCREEN5/RES5 见后续屏。坑: uiautomator dump 在 WA 屏 NPE 需 --compressed+重试; TapNode 正则须精确 text=X (含 | 或 [^"]* 会截掉 bounds); pwsh 双引号串内 \" 不转义会 ParserError, notes 用单引号。VM 31G/20G 可用; WA RSS 288MB; scrcpy ZC24-EMU 同步可见可手动。
 <!-- SECTION:NOTES:END -->
