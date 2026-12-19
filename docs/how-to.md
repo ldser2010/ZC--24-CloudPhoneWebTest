@@ -82,3 +82,13 @@ sweep 每行记录：tag、proxy、http_code、time_total、ttfb、size、redire
 
 ## demo①（task-5）路线
 AWS Device Farm Remote Access 浏览器流式真机会话（注册后做）；无注册替代 = 上面 scrcpy/adb 会话流即"云真机会话"。headed 浏览器验证可用 `headed-browser-testing` skill（Chrome DevTools MCP）。
+
+
+## 抗卡路线：redroid（容器化安卓，2026-12-19 落地）
+
+- 形态：Android 跑在 docker 容器里（host 内核 + binderfs），**无 QEMU 虚拟化层**；VM 实测 binder/binderfs ✅、/dev/dri renderD128 ✅
+- 起法：`docker run -d --name redroid14 --privileged -p 5557:5555 redroid/redroid:14.0.0-latest`（5555 留给模拟器 adbd 环回做 A/B）
+- 接入：`adb connect 10.117.187.201:5557`；scrcpy `-s 10.117.187.201:5557 --window-title ZC24-REDROID`
+- 坑：① dockerd drop-in 挂死 SOCKS 代理 → 注释 `/etc/systemd/system/docker.service.d/*proxy.conf` 的 Environment 后 restart docker；② 1ms.run 镜像 blob 卡死，用 docker.io 直连或 docker.m.daocloud.io 前缀；③ zc sudo 口令同 SSH（honghu2016）
+- 选型矩阵（GitHub stars / 活跃度 2026-12-19）：redroid(remote-android 7.3k, GPU-enabled Android-in-Cloud)｜budtmo/docker-android 16.3k(12-18 活跃, 带 Web UI/noVNC)｜waydroid 12.7k(宿主 GPU virgl, 偏桌面)｜cuttlefish 772(Google 参考 VDI)｜damru 396(redroid+Playwright CDP, AI 抓取)｜ika 186(Android 16 x86-64)
+- 结论：headless+AI 自动化=redroid；要 Web 可视多设备=budtmo；桌面真 GPU=waydroid/h2-104
