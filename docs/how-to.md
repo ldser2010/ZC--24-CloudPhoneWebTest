@@ -56,3 +56,29 @@ sweep 每行记录：tag、proxy、http_code、time_total、ttfb、size、redire
 | 「真机上长什么样、交互是否正常」 | ① Device Farm（一次性基准） |
 | 「每次改动后自动回归截图」 | ② GitHub Actions（长期免费） |
 | 「200 个出口 IP 下 HTTP 层是否都通/一致」 | ③ sweep（秒级批量） |
+## demo② 云手机会话（VM 187.201 + 186 局域网）
+
+### 起链路（人手动 / 脚本皆可）
+1. 186 桌面登录 Administrator → 计划任务 `VMware-AutoStart-All` 拉起 VM `10.117.187.201`
+2. VM 内起模拟器（已装好，一次性）：
+   `export ANDROID_HOME=$HOME/android-sdk JAVA_HOME=$HOME/jdk21x/usr/lib/jvm/java-21-openjdk-amd64`
+   `nohup $ANDROID_HOME/emulator/emulator -avd demo -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -wipe-data > /tmp/emu.log 2>&1 &`
+   `nohup python3 -c '<fwd: 0.0.0.0:5556 -> 127.0.0.1:5555>' > /tmp/fwd.log 2>&1 &`
+3. 186：`adb connect 10.117.187.201:5556`；可视化+反控：`tools\scrcpy\scrcpy-win64-v5.1\scrcpy.exe -s 10.117.187.201:5556 --window-title ZC24-EMU`
+
+### 自动化（Cursor / DSH 通用）
+- 点击：`adb -s 10.117.187.201:5556 shell input tap X Y`（坐标取自 `uiautomator dump` bounds 中心）
+- dump：`uiautomator dump --compressed` + pull；**WA 等屏上普通 dump 会 NPE（childNafCheck），必须 --compressed + 重试**
+- TapNode 正则坑：模式里带 `|` 或 `[^"]*` 会把 bounds 截掉 → 空返回；用精确 `text="X"`
+- 前台判定：`dumpsys activity activities | grep topResumedActivity`
+
+### WhatsApp onboarding 链（2026-12-19 实测）
+`monkey -p com.whatsapp -c android.intent.category.LAUNCHER 1` → EULA 上 Alert 点 `OK` → `Agree and continue` → `Continue`(通知 primer) → `Allow`(系统权限弹窗) → `RegisterPhone` 手机号输入屏。证据 out/demo2_10~14*.png。
+
+### 架构路线（decision 见台账）
+- demo 层：187.201 VM 模拟器 + scrcpy 会话（零注册，已打通）
+- 常驻层：h2-104（WIN-SSHFSBOAKM3，WinRM 10.117.104.0:64605，闲置）评估常开安卓宿主（task-461）
+- 真机营销层：AWS Device Farm Remote Access，需注册账号（task-460 可选）
+
+## demo①（task-5）路线
+AWS Device Farm Remote Access 浏览器流式真机会话（注册后做）；无注册替代 = 上面 scrcpy/adb 会话流即"云真机会话"。headed 浏览器验证可用 `headed-browser-testing` skill（Chrome DevTools MCP）。
