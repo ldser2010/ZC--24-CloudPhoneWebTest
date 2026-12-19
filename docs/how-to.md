@@ -114,3 +114,11 @@ AWS Device Farm Remote Access 浏览器流式真机会话（注册后做）；�
 - 候选：AVD playstore 镜像（Google 官方）｜Genymotion（free+SaaS，VBox 驱动免 Hyper-V）｜BlueStacks/LDPlayer/MEmu 海外版（消费级 GMS 预装）｜waydroid+opengapps+houdini（Linux）｜WSA+OpenGApps（需 Hyper-V）
 - 宿主 h2-104 实测：63.9G RAM / Xeon E5-2682 v4 16C32T / **GTX 1060 6GB** / C: 38.6G free / Hyper-V Disabled（WHPX 不可用 → dism 启用+重启，或 Genymotion VBox）
 - 海外出口：emulator `-http-proxy` 或宿主代理；可视化 scrcpy/ws-scrcpy 从 186 接
+
+
+## ARM 翻译实测与清理记录（2026-12-19 23:10）
+
+- AVD `google_apis` x86_64：abilist=`x86_64,arm64-v8a`，`/system/lib64` 翻译库命中 89 → **ARM64 翻译内置**；redroid abilist 含 arm 系
+- 原生基线（同机同路径）：WA `am start -W` **TotalTime 999ms / WaitTime 1077ms**；微信 arm-only 启动耗时待 CDN 包补齐后量（weixin_80xx CDN 全 404、apkpure 403）
+- h2-104：VT-x+SLAT 均 True、D: 198.9G free → **雷电9 海外版/LDPlayer 类免 Hyper-V 可行**（自带 VT-x 虚拟机管理器 + GMS 预装 + 多开器）
+- 187.201 清理：AVD 栈 + redroid + prune 全删；坑记录：`pkill -f qemu-system` 自匹配 bash -c 自身 → 改 `pkill -x qemu-system-x86_64-headless`
